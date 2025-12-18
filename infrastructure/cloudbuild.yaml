@@ -1,0 +1,63 @@
+steps:
+  # Build API Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'gcr.io/$PROJECT_ID/lead-api:$COMMIT_SHA', '-t', 'gcr.io/$PROJECT_ID/lead-api:latest', '-f', 'backend/Dockerfile', 'backend']
+  
+  # Build Worker Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'gcr.io/$PROJECT_ID/lead-worker:$COMMIT_SHA', '-t', 'gcr.io/$PROJECT_ID/lead-worker:latest', '-f', 'backend/Dockerfile.worker', 'backend']
+  
+  # Push API image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/lead-api:$COMMIT_SHA']
+  
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/lead-api:latest']
+  
+  # Push Worker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/lead-worker:$COMMIT_SHA']
+  
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/lead-worker:latest']
+  
+  # Deploy to Cloud Run (API)
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'lead-api-dev'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/lead-api:$COMMIT_SHA'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+  
+  # Deploy to Cloud Run (Worker)
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'lead-worker-dev'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/lead-worker:$COMMIT_SHA'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+
+images:
+  - 'gcr.io/$PROJECT_ID/lead-api:$COMMIT_SHA'
+  - 'gcr.io/$PROJECT_ID/lead-api:latest'
+  - 'gcr.io/$PROJECT_ID/lead-worker:$COMMIT_SHA'
+  - 'gcr.io/$PROJECT_ID/lead-worker:latest'
+
+options:
+  machineType: 'E2_HIGHCPU_8'
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: '1200s'
+
