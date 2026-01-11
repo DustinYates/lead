@@ -34,7 +34,18 @@ class Settings(BaseSettings):
     lead_score_threshold: float = 0.7
     email_poll_interval: int = 60
     log_level: str = "INFO"
-    
+
+    # Telnyx Configuration (global defaults, can be overridden per-tenant)
+    telnyx_api_key: Optional[str] = None
+    telnyx_phone_number: Optional[str] = None
+    telnyx_messaging_profile_id: Optional[str] = None
+    telnyx_webhook_secret: Optional[str] = None
+
+    # Multi-tenancy Configuration
+    encryption_key: Optional[str] = None  # Fernet key for encrypting tenant secrets
+    require_api_key: bool = True
+    default_tenant_slug: str = "default"
+
     class Config:
         env_file = ".env"
         case_sensitive = False

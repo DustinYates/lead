@@ -20,6 +20,7 @@ class LeadBase(BaseModel):
     summary: str
     score: float = Field(..., ge=0.0, le=1.0)
     status: LeadStatus
+    phone_number: Optional[str] = None  # E.164 format for SMS
 
 
 class EmailMessageSchema(BaseModel):
@@ -30,7 +31,7 @@ class EmailMessageSchema(BaseModel):
     subject: str
     body: str
     received_at: datetime
-    
+
     model_config = {"from_attributes": True}
 
 
@@ -41,7 +42,7 @@ class LeadSchema(LeadBase):
     created_at: datetime
     updated_at: Optional[datetime] = None
     email_message: Optional[EmailMessageSchema] = None
-    
+
     model_config = {"from_attributes": True}
 
 
@@ -65,4 +66,3 @@ class LeadFilters(BaseModel):
     min_score: Optional[float] = Field(None, ge=0.0, le=1.0)
     max_score: Optional[float] = Field(None, ge=0.0, le=1.0)
     is_lead: Optional[bool] = None
-

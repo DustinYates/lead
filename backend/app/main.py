@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.db.session import init_db
-from app.api.routes import leads, responses, feedback
+from app.api.routes import leads, responses, feedback, webhooks
 
 # Configure logging
 logging.basicConfig(
@@ -17,8 +17,8 @@ logger = logging.getLogger(__name__)
 # Create FastAPI app
 app = FastAPI(
     title="Lead Detection API",
-    description="Email-based lead detection and response system",
-    version="1.0.0",
+    description="Email-based lead detection and response system with SMS support",
+    version="2.0.0",
 )
 
 # CORS middleware
@@ -34,6 +34,7 @@ app.add_middleware(
 app.include_router(leads.router, prefix="/api/leads", tags=["leads"])
 app.include_router(responses.router, prefix="/api/leads", tags=["responses"])
 app.include_router(feedback.router, prefix="/api/leads", tags=["feedback"])
+app.include_router(webhooks.router, prefix="/api/webhooks", tags=["webhooks"])
 
 
 @app.on_event("startup")
@@ -53,6 +54,8 @@ def health_check():
     return {
         "status": "healthy",
         "service": "lead-detection-api",
+        "multi_tenant": True,
+        "sms_enabled": bool(settings.telnyx_api_key),
     }
 
 
@@ -61,7 +64,7 @@ def root():
     """Root endpoint."""
     return {
         "message": "Lead Detection API",
-        "version": "1.0.0",
+        "version": "2.0.0",
         "docs": "/docs",
+        "features": ["multi-tenancy", "sms-responses", "email-responses"],
     }
-
